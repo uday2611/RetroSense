@@ -3,6 +3,7 @@ import asyncio
 import os
 import re
 import time
+from pathlib import Path
 from contextlib import asynccontextmanager, suppress
 from urllib.parse import urlsplit
 
@@ -11,6 +12,7 @@ import numpy as np
 from fastapi import Depends, FastAPI, HTTPException, Request, Response, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict
 
 from .copilot import Budget, Question, answer
@@ -81,6 +83,9 @@ class Session:
 
 def origins():
     values = [v.strip() for v in os.getenv("ALLOWED_ORIGINS", "").split(",") if v.strip()]
+    render_origin = os.getenv("RENDER_EXTERNAL_URL")
+    if render_origin and render_origin not in values:
+        values.append(render_origin)
     for value in values:
         url = urlsplit(value)
         local = os.getenv("ALLOW_LOCAL_HTTP") == "1" and url.hostname in ("localhost", "127.0.0.1")
@@ -145,6 +150,13 @@ async def limits(request: Request, call_next):
         return JSONResponse({"detail": "Request timed out"}, 504)
     response.headers["Cache-Control"] = "no-store"
     response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["Referrer-Policy"] = "no-referrer"
+    response.headers["Permissions-Policy"] = "camera=(self), microphone=(), geolocation=()"
+    response.headers["Content-Security-Policy"] = (
+        "default-src 'self'; connect-src 'self' wss: ws:; "
+        "img-src 'self' blob: data:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; "
+        "object-src 'none'; frame-ancestors 'none'; base-uri 'none'"
+    )
     return response
 
 
@@ -154,7 +166,9 @@ app.add_middleware(CORSMiddleware, allow_origins=allowed, allow_methods=["GET", 
 
 async def current(request: Request):
     key = request.headers.get("x-session", "")
-    if request.headers.get("origin") not in allowed or not token_pattern.fullmatch(key):
+    origin = request.headers.get("origin")
+    # Same-origin browser GET requests normally omit Origin.
+    if (origin not in allowed and not (origin is None and request.method == "GET")) or not token_pattern.fullmatch(key):
         raise HTTPException(403, "Invalid origin or session")
     if key not in sessions:
         if len(sessions) >= capacity or not creation.take():
@@ -272,3 +286,8 @@ async def live(socket: WebSocket):
         pass
     finally:
         s.socket = False
+
+
+static = Path("hosted-dashboard")
+if static.is_dir():
+    app.mount("/", StaticFiles(directory=static, html=True), name="dashboard")

@@ -1,5 +1,15 @@
 # Deploying RetroSense
 
+## Render-only deployment
+
+Create one **Docker Web Service** inside your Render project. Select the RetroSense GitHub repository, branch `main`, and the root `Dockerfile`. Leave the root directory empty, use one instance, and set the health check path to `/api/health`. You can also import the root `render.yaml` as a Blueprint if creating a new service.
+
+The Docker build compiles the React dashboard and copies it into the Python image. The dashboard, API and WebSocket use the same domain. Render supplies `RENDER_EXTERNAL_URL` automatically. Set `ALLOWED_ORIGINS` only to add another exact HTTPS origin, such as a custom domain. If no origin is available during local testing, explicitly set `ALLOW_LOCAL_HTTP=1` and set `ALLOWED_ORIGINS` to the loopback origin. An optional `GEMINI_API_KEY` belongs in Render's secret environment variables.
+
+After deploying, open the service URL and confirm the two synthetic gauges appear and live updates connect. Check `/api/health` on that same domain. Submit the service URL as the public dashboard link.
+
+## Separate Vercel frontend
+
 This configuration targets a public, temporary demonstration on Vercel and Render. Keep the desktop edition for private persistent monitoring. Never expose the desktop servers, camera URLs or unauthenticated ingestion routes to the internet.
 
 ## First deployment

@@ -1,6 +1,6 @@
 /// <reference types="vite/client" />
 const origin = import.meta.env.VITE_API_ORIGIN as string | undefined
-export const hosted = !!origin
+export const hosted = import.meta.env.VITE_HOSTED === '1' || !!origin
 export const API = origin || location.origin
 const edgeUrl = new URL(location.origin)
 edgeUrl.port = '8765'

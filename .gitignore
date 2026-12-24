@@ -17,3 +17,4 @@ fixtures/*.csv
 !.env.example
 .vercel/
 submission/
+hosted-dashboard/

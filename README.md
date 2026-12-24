@@ -6,6 +6,8 @@ RetroSense gives an existing analog dial a digital monitoring feed without repla
 
 ## Hosted demonstration
 
+Render can serve the dashboard and API at one HTTPS address. See the [Render deployment guide](DEPLOYMENT.md#render-only-deployment) for setup. The public URL will be added here after verification.
+
 See [deployment instructions](DEPLOYMENT.md) and [deployment audit](DEPLOYMENT-AUDIT.md) for the Vercel frontend and Render Docker backend. The public entry point is `retrosense.hosted:app`. The original local architecture and measurements below refer to desktop mode. Hosted sessions are temporary, process browser frames on the server and use an optional server-side Gemini classifier for questions outside the built-in patterns. A Gemini key is optional.
 
 The monitoring engine, synthetic renderer, dashboard, calibration, local query rules, benchmarks and desktop tooling existed before the deployment work. This update adds isolated hosted sessions, browser frame transport, Gemini routing, packaging and deployment verification. The plant layout is illustrative. See [the short recording script](DEMO-SCRIPT.txt).
