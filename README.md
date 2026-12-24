@@ -6,7 +6,7 @@ RetroSense gives an existing analog dial a digital monitoring feed without repla
 
 ## Hosted demonstration
 
-Render can serve the dashboard and API at one HTTPS address. See the [Render deployment guide](DEPLOYMENT.md#render-only-deployment) for setup. The public URL will be added here after verification.
+**[Open the live RetroSense demo](https://retrosense.onrender.com/).** The dashboard and API share one Render service. The free instance can take 50 seconds or more to wake after inactivity. See the [Render deployment guide](DEPLOYMENT.md#render-only-deployment) for setup.
 
 See [deployment instructions](DEPLOYMENT.md) and [deployment audit](DEPLOYMENT-AUDIT.md) for the Vercel frontend and Render Docker backend. The public entry point is `retrosense.hosted:app`. The original local architecture and measurements below refer to desktop mode. Hosted sessions are temporary, process browser frames on the server and use an optional server-side Gemini classifier for questions outside the built-in patterns. A Gemini key is optional.
 
