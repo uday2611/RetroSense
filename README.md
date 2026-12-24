@@ -1,6 +1,17 @@
 # RetroSense
 
-**Smartify the Physical World** · Individual hackathon prototype
+**Smartify the Physical World** · Team Nova (Uday Chahal, Kushagra Chauhan) · Hackathon prototype
+
+## Submission links
+
+| Item | Link |
+|---|---|
+| Live demo (hosted) | https://retrosense.onrender.com/ (free Render instance: allow about 50 s to wake after inactivity) |
+| Demo video | To be added |
+| Source code | https://github.com/uday2611/RetroSense |
+| Setup instructions | [Windows](#windows-quick-start) · [Linux / macOS](#linux-and-macos-quick-start) · [Docker](#docker-hosted-edition) |
+
+> **Simulation disclosure:** both demo gauges are generated (synthetic) analog dials processed by the real OpenCV pipeline. No physical hardware is required, and accuracy figures are measured on synthetic frames only.
 
 RetroSense gives an existing analog dial a digital monitoring feed without replacing its instrument. A local camera sees the dial, an operator calibrates its region and scale, and CPU computer vision estimates the needle position. A live dashboard displays readings, quality, history, threshold transitions and simple trend analytics.
 
@@ -42,6 +53,36 @@ Use two PowerShell terminals in the repository root:
 ```
 
 For frontend development, run `npm.cmd run dev` in `dashboard/` and open http://127.0.0.1:5173. Vite proxies monitoring API/WebSocket requests. The browser accesses the edge preview directly over loopback.
+
+## Linux and macOS quick start
+
+Requires Python 3.12+ and Node.js 20+.
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r requirements-lock.txt
+cd dashboard && npm ci && npm run build && cd ..
+mkdir -p data
+
+# Terminal 1: monitoring backend + dashboard
+.venv/bin/python -m uvicorn retrosense.backend:app --host 127.0.0.1 --port 8000 --no-access-log
+
+# Terminal 2: edge reader (camera / video / synthetic input)
+.venv/bin/python -m uvicorn retrosense.edge:app --host 127.0.0.1 --port 8765 --no-access-log
+```
+
+Open http://127.0.0.1:8000. Run the tests with `.venv/bin/python -m pytest -q`.
+
+## Docker (hosted edition)
+
+This is the same image that runs on Render.
+
+```bash
+docker build -t retrosense .
+docker run --rm -p 10000:10000 -e ALLOW_LOCAL_HTTP=1 -e ALLOWED_ORIGINS=http://127.0.0.1:10000 retrosense
+```
+
+Open http://127.0.0.1:10000. `GET /api/health` should return `{"status":"ok"}`.
 
 ## Architecture
 
@@ -135,6 +176,21 @@ See [BENCHMARK.md](BENCHMARK.md) for complete sample counts, error distributions
 See [DEMO.md](DEMO.md) for the short judge-facing script. Demo inputs are prominently labeled. The synthetic dials, degraded frames, source code, and application interface were created for this prototype. Generated analog dial images are intentionally simulated. The optional prerecorded fixture is also generated and has a separate independently known reference CSV.
 
 This is a tabletop monitoring prototype. It is designed for observation and informational alerts. Use a safe, manually operated demonstration gauge or printed dial and pointer; keep machine control and safety interlocks outside the prototype.
+
+## Disclosure and contributions
+
+**Previously developed components:** none declared. The source code, synthetic dial renderer, dashboard, calibration flow, copilot rules, tests, benchmarks and deployment files were created for this prototype.
+
+**Third-party:** open-source libraries only, listed with licences under *Attribution and licenses*. No pretrained models, datasets, commercial assets or third-party footage are bundled.
+
+**Changes from the Round 1 pitch:** the pitch proposed YOLO11 keypoints, MQTT and TimescaleDB. The prototype instead uses a calibrated classical OpenCV radial-needle detector (no training data, CPU-only), HTTP telemetry and SQLite, which are sufficient for a single-site prototype. YOLO-based reading, MQTT and a time-series database remain the scale-up path.
+
+**Team Nova:**
+
+| Member | Role |
+|---|---|
+| Uday Chahal | Prototype implementation: vision pipeline, backend, dashboard, tests, benchmarks and deployment |
+| Kushagra Chauhan | Concept and Round 1 pitch deck, documentation, setup guides and submission checks |
 
 ## Attribution and licenses
 
