@@ -1,0 +1,15 @@
+{
+  "framework": "vite",
+  "installCommand": "npm ci",
+  "buildCommand": "VERCEL=1 npm run build",
+  "outputDirectory": "dist",
+  "headers": [{
+    "source": "/(.*)",
+    "headers": [
+      {"key":"X-Content-Type-Options","value":"nosniff"},
+      {"key":"Referrer-Policy","value":"no-referrer"},
+      {"key":"Permissions-Policy","value":"camera=(self), microphone=(), geolocation=()"},
+      {"key":"Content-Security-Policy","value":"default-src 'self'; connect-src 'self' https: wss:; img-src 'self' blob: data:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'"}
+    ]
+  }]
+}

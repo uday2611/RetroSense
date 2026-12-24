@@ -1,0 +1,39 @@
+name: Deployment checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: pip install -r requirements-hosted.txt pytest==8.3.5
+      - run: python -m pytest -q tests
+      - run: npm ci --prefix dashboard
+      - run: npm run build --prefix dashboard
+        env:
+          VERCEL: '1'
+          VITE_API_ORIGIN: https://api.example.com
+      - run: docker build -t retrosense .
+      - name: Exercise the container and browser
+        env:
+          VITE_API_ORIGIN: http://127.0.0.1:9012
+          HOSTED_API: http://127.0.0.1:9012
+          HOSTED_UI: http://127.0.0.1:9011
+          CHROME_PATH: /usr/bin/google-chrome
+        run: |
+          docker run -d --name retro -p 127.0.0.1:9012:10000 -e ALLOW_LOCAL_HTTP=1 -e ALLOWED_ORIGINS="$HOSTED_UI" retrosense
+          npm run build --prefix dashboard
+          python -m http.server 9011 --bind 127.0.0.1 --directory dashboard/dist &
+          curl --fail --retry 10 --retry-connrefused "$HOSTED_API/api/health"
+          python -m scripts.verify_live
+          node scripts/verify_browser.mjs
+      - if: failure()
+        run: docker logs retro || true

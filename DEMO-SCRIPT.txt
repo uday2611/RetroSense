@@ -1,0 +1,19 @@
+RetroSense | Smartify the Physical World
+46-second voice-over for the captioned desktop recording
+
+00–05  RetroSense reads analog gauges from images. Both dials here are simulated.
+05–10  OpenCV tracks each needle and converts its angle into pressure or temperature.
+10–14  Pressure passes seven bar. Watch the warning on the right.
+14–18  Above eight point five bar, the alert becomes critical.
+18–22  Now blur, a blockage and a second needle obscure the pressure dial.
+22–26  The display marks the last good reading and leaves a gap in history.
+26–31  Pressure recovers automatically. Temperature kept updating throughout.
+31–36  The Control Room shows both instruments as pressure returns to normal.
+36–41  The Alarm Centre records each transition, including when the warning cleared.
+41–46  This desktop run processes data locally. Physical accuracy still needs testing.
+
+For a new recording on the hosted edition, change the final line to
+“The server processes each session independently. Physical accuracy still needs testing.”
+
+Recording notes
+Open Live Vision, select Synthetic demo, enable Debug overlays and press Reset demo at zero. Stay on Live Vision until 30 seconds. Switch to Control Room and open Alarm Centre at 35 seconds. Leave the simulation label visible. The MP4 is silent with embedded captions.

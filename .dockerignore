@@ -1,0 +1,6 @@
+*
+!Dockerfile
+!requirements-hosted.txt
+!retrosense/
+!retrosense/*.py
+retrosense/__pycache__/
