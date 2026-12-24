@@ -1,6 +1,6 @@
 # Deployment audit and release status
 
-**Target** — Vercel static dashboard and a single Render Docker service for a public hardware-free demonstration. The two production builds and the Python service ran locally on Windows. No public URL has been verified.
+**Target** — Vercel static dashboard and a single Render Docker service for a public hardware-free demonstration. The two production builds and the Python service ran locally on Windows. Render deployment verified on 24 Dec 2026: https://retrosense.onrender.com/ serves the dashboard with live synthetic gauges.
 
 | Original blocker | Change | Remaining constraint |
 |---|---|---|
